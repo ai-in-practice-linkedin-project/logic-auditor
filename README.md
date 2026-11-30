@@ -2,13 +2,9 @@
 
 Development of a domain-free logic auditor agent that checks whole AI responses for contradictions, ungrounded claims and execution claims without authorization.
 
-## Status
+## Product
 
-Specification stage. The agent is not implemented yet; `src/` still holds the blueprint's offline placeholder.
-
-- [Working specification (v0.8 draft)](docs/specs/logic-auditor-spec.md), including open questions
-- [Version comparison and conflicts](docs/specs/README.md), with the translated source versions in `docs/specs/history/`
-- [ADR-0002](docs/adr/0002-logic-auditor-baseline-and-delivery.md): name, baseline and main-branch decisions
+The logic auditor model: current version, history, and requirements and changes per version are in [docs/specs](docs/specs/README.md).
 
 ## Install a delivered ZIP
 
