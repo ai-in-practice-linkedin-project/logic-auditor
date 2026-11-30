@@ -4,7 +4,13 @@ Development of a domain-free logic auditor agent that checks whole AI responses 
 
 ## Product
 
-The logic auditor model: current version, history, and requirements and changes per version are in [docs/specs](docs/specs/README.md).
+The product is the logic auditor model itself, a text specification and prompt developed with AI. The current version is [v0.7 rev5](docs/specs/history/logic-auditor-v0.7-rev5-minimized.md).
+
+- [docs/specs](docs/specs/README.md): index of all versions
+- `docs/specs/history/`: every specification version
+- `docs/specs/changes/`: user requirements and changes, from v0.4 on
+
+The code in `src/` and its tests are the blueprint's offline scaffold; they do not run the auditor. Changes follow `CLAUDE.md`: a branch, the quality gates, a pull request and green CI.
 
 ## Install a delivered ZIP
 
