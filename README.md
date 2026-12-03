@@ -10,15 +10,15 @@ The product is the logic auditor model itself, a text specification and prompt d
 - `docs/specs/history/`: every specification version
 - `docs/specs/changes/`: user requirements and changes, from v0.4 on
 
-The code in `src/` and its tests are the blueprint's offline scaffold; they do not run the auditor. Changes follow `CLAUDE.md`: a branch, the quality gates, a pull request and green CI.
+The code in `src/` and its tests are the blueprint's offline scaffold; they do not run the auditor. Changes follow `AGENTS.md`: a branch, the quality gates, a pull request and green CI.
 
 ## Install a delivered ZIP
 
 Ask an AI assistant with local filesystem and terminal access to follow the ZIP installation
-section of `CLAUDE.md` directly from the archive, before extraction. The project is installed
+section of `AGENTS.md` directly from the archive, before extraction. The project is installed
 beside the ZIP; after successful verification the original ZIP is moved to the local `release/`
 directory. Each project has its own Git repository. The mandatory Environment and GitHub
-preflight in `CLAUDE.md` covers missing tools, authentication and the mandatory
+preflight in `AGENTS.md` covers missing tools, authentication and the mandatory
 Gitleaks CLI history scan before any push. The scanner requires no license key.
 
 ## Development
@@ -32,4 +32,4 @@ uv run pytest
 uv run python scripts/run_mock_demo.py
 ```
 
-See `CLAUDE.md` for the rules AI assistants follow in this repository.
+See `AGENTS.md` for the rules AI assistants follow in this repository.
