@@ -1,6 +1,6 @@
 # ADR-0001: Standard Python Tooling & Offline-First CI Baseline
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0005 (text blueprint)
 - **Date:** 2026-11-29
 
 ## Context

@@ -1,6 +1,6 @@
 # ADR-0002: Logic Auditor Content Baseline
 
-- **Status:** Accepted
+- **Status:** Accepted; file locations changed by ADR-0005
 - **Date:** 2026-11-30
 
 ## Context
