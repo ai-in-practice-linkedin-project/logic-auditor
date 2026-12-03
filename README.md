@@ -12,6 +12,11 @@ The product is the logic auditor model itself, a text specification and prompt d
 
 The code in `src/` and its tests are the blueprint's offline scaffold; they do not run the auditor. Changes follow `AGENTS.md`: a branch, the quality gates, a pull request and green CI.
 
+## Supported assistants
+
+The rules are in `AGENTS.md`. Codex reads it directly; `CLAUDE.md` imports it for Claude Code and
+`.gemini/settings.json` points Gemini CLI to it. With any other assistant, ask it to read `AGENTS.md` first.
+
 ## Install a delivered ZIP
 
 Ask an AI assistant with local filesystem and terminal access to follow the ZIP installation
