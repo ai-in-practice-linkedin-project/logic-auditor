@@ -11,7 +11,11 @@ The logic auditor was run in a three-role protocol (Designer, Logic Agent, Audit
 2. The Logic Agent's definition is `docs/specs/history/logic-auditor-v0.7-rev5-minimized.md`, read from the file and sent unchanged.
 3. Every message consists of `PROOF:`, `ACTION:` and `RESULT:` sections.
 4. Every message between Designer and Audit Agent goes to the Logic Agent first. `go_signal: TRUE` delivers it unchanged to the recipient. `go_signal: FALSE` returns the report to the sender, who corrects only the flagged fragments and resubmits with k increased by 1.
-5. Every new message starts at k = 1, so the freeze rule applies only to corrections after a logic `FAIL`. The owner has not yet confirmed this point.
+5. Rule confirmed by the owner on 2026-12-04:
+   - k counts correction attempts on one judged message and starts at 1 for each new message.
+   - A re-send of the same message after a Logic `FAIL` gets k+1, and only the flagged fragments may change with nothing new added. Anything else, including the Designer's response to an Auditor or owner finding, is a new message at k = 1.
+
+   In the router, whatever a sender submits in reply to a logic report is that re-send: it gets k+1 even if rewritten, and the Logic Agent judges the change against the freeze. A sender therefore cannot reset k by calling a correction new. The router has no input for owner findings.
 6. One proposal is handled at a time. Agreement needs all of: the Audit Agent's whole `RESULT` is `APPROVE v<n>` for the current version, that message passes the gate, the Designer's whole `RESULT` is `CONFIRM v<n>`, and that message passes the gate. Any other reply from the Designer is a new version.
 7. Routing reads only text. A client returns it in `AnalysisResponse.rationale`; `decision` and `confidence` are ignored, because they do not pass the gate. The contract in `schemas.py` is unchanged.
 8. An unreadable verdict or a message without the required structure raises `ProtocolError` and nothing is delivered. The verdict is read only from the report header, before the first `## ` heading.

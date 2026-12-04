@@ -135,6 +135,40 @@ def test_a_new_version_after_an_objection_starts_at_k_1() -> None:
     assert second in audit.inputs[1]
 
 
+def test_an_audit_finding_after_a_correction_is_answered_at_k_1() -> None:
+    second = message("limit added")
+    designer = ScriptedClient(
+        message("always works"), DRAFT, second, message("same text", "CONFIRM v2")
+    )
+    logic = ScriptedClient(FAIL, PASS, PASS, PASS, PASS, PASS)
+    audit = ScriptedClient(OBJECTION, message("fine now", "APPROVE v2"))
+
+    outcome = negotiate(designer, logic, audit)
+
+    assert [(s.sender, s.k) for s in outcome.submissions] == [
+        ("designer", 1),
+        ("designer", 2),
+        ("audit", 1),
+        ("designer", 1),
+        ("audit", 1),
+        ("designer", 1),
+    ]
+    assert second in logic.inputs[3]
+    assert "PREVIOUS STATEMENT" not in logic.inputs[3]
+
+
+def test_a_rewrite_sent_in_reply_to_a_fail_is_still_a_re_send() -> None:
+    rewrite = message("a different claim")
+    designer = ScriptedClient(message("always works"), rewrite)
+    logic = ScriptedClient(FAIL, FAIL)
+
+    outcome = negotiate(designer, logic, ScriptedClient(), max_k=2)
+
+    assert [s.k for s in outcome.submissions] == [1, 2]
+    assert message("always works") in logic.inputs[1]
+    assert rewrite in logic.inputs[1]
+
+
 def test_k_limit_ends_the_proposal_without_delivery() -> None:
     designer = ScriptedClient(message("a"), message("b"))
     logic = ScriptedClient(FAIL, FAIL)
