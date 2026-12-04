@@ -10,7 +10,16 @@ The product is the logic auditor model itself, a text specification and prompt d
 - `docs/specs/history/`: every specification version
 - `docs/specs/changes/`: user requirements and changes, from v0.4 on
 
-The code in `src/` and its tests are the blueprint's offline scaffold; they do not run the auditor. Changes follow `CLAUDE.md`: a branch, the quality gates, a pull request and green CI.
+No live model provider is connected, so the code in `src/` and its offline tests do not run the auditor. Changes follow `CLAUDE.md`: a branch, the quality gates, a pull request and green CI.
+
+## Message router
+
+`src/logic_auditor/router.py` passes messages between a Designer, a Logic Agent and an Audit
+Agent in code, with no model orchestrating. The Logic Agent gets the current specification
+unchanged as its definition, and a message reaches its recipient only on `go_signal: TRUE`.
+`Router(designer, logic, audit).run(task_id, task)` takes any three clients with the
+`AnalysisRequest -> AnalysisResponse` contract. The protocol is described in
+[ADR-0003](docs/adr/0003-code-based-message-router.md).
 
 ## Install a delivered ZIP
 
