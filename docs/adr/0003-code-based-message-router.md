@@ -21,6 +21,10 @@ The logic auditor was run in a three-role protocol (Designer, Logic Agent, Audit
 8. An unreadable verdict or a message without the required structure raises `ProtocolError` and nothing is delivered. The verdict is read only from the report header, before the first `## ` heading.
 9. A proposal ends without agreement after `max_k` submissions of one message or after `max_versions` versions (both default to 5).
 
+## The Designer and the Audit Agent are positions, not identities
+
+Required by the owner on 2026-12-04: these two agents have a free hand in what to do and be, and may be different specialists each time. They have no definition files. Their names mark two positions: one proposes, one approves. A run may describe either of them (`designer_brief`, `audit_brief`); the text reaches only that agent, on each of its calls. Without a brief the router says nothing about who the agent is or how it should work. It states only what routing depends on: the message structure, the approval and confirmation markers, the version numbering and the correction rule.
+
 ## Context per model call
 
 | Call | Input |
@@ -28,8 +32,10 @@ The logic auditor was run in a three-role protocol (Designer, Logic Agent, Audit
 | Logic Agent | Definition, k, the statement; for k > 1 also the previous statement and the report on it |
 | Correction by a sender | The failed message and the report on it |
 | Designer, first proposal | The task |
-| Designer, reply to the Audit Agent | The task, the current proposal and the delivered audit message |
-| Audit Agent, review | The task, the current proposal and its own previous delivered review |
+| Designer, answer to a delivered message | The task, the current proposal and that message |
+| Audit Agent, review | The task, the current proposal and its own previous delivered message |
+
+Every call to the Designer or the Audit Agent also carries that agent's brief, when the run gives one.
 
 ## Consequences
 - No live provider is connected. `Router` takes its three clients as arguments, the tests drive it offline with scripted clients, and `OfflineMockClient` stays the project's default client. Choosing a provider is a separate decision.

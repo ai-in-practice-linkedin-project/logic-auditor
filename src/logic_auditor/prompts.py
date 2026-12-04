@@ -1,4 +1,8 @@
-"""Input text for every model call. Each builder takes only what that call needs."""
+"""Input text for every model call. Each builder takes only what that call needs.
+
+The router gives the proposing and the judging agent no identity. Beyond the material, it states
+only what routing depends on. Who an agent is comes from the optional brief of the run.
+"""
 
 from logic_auditor.protocol import LogicReport, Message
 
@@ -38,10 +42,15 @@ def correction(k: int, message: Message, report: LogicReport) -> str:
     )
 
 
+def briefed(brief: str, prompt: str) -> str:
+    """Put the run's description of an agent, verbatim, before that agent's input."""
+    return f"{_block('YOUR BRIEF', brief)}\n\n{prompt}" if brief else prompt
+
+
 def first_proposal(task: str) -> str:
     return "\n\n".join(
         [
-            "You are the Designer. Write one proposal for the task.",
+            "Send one proposal for the task.",
             MESSAGE_FORMAT,
             _block("TASK", task),
         ]
@@ -50,51 +59,51 @@ def first_proposal(task: str) -> str:
 
 def review(task: str, version: int, proposal: Message, previous_review: Message | None) -> str:
     blocks = [
-        f"You are the Audit Agent. Review proposal v{version}.\n"
+        f"This is proposal v{version}.\n"
         f"To approve exactly this version, make the whole RESULT section: APPROVE v{version}\n"
-        "Otherwise state in RESULT what must change.",
+        "Any other RESULT means it is not approved.",
         MESSAGE_FORMAT,
         _block("TASK", task),
         _block(f"PROPOSAL v{version}", proposal.text),
     ]
     if previous_review is not None:
-        blocks.append(_block("YOUR PREVIOUS REVIEW", previous_review.text))
+        blocks.append(_block("YOUR PREVIOUS MESSAGE", previous_review.text))
     return "\n\n".join(blocks)
 
 
-def revision(task: str, version: int, proposal: Message, audit: Message) -> str:
-    return _designer_reply(
-        f"You are the Designer. The Audit Agent did not approve proposal v{version}.\n"
-        f"Send the full proposal v{version + 1}.",
+def revision(task: str, version: int, proposal: Message, reply: Message) -> str:
+    return _answer_to_proposal(
+        f"Proposal v{version} was not approved.\n"
+        f"Your answer is read as proposal v{version + 1}, so send it in full.",
         task,
         version,
         proposal,
-        audit,
+        reply,
     )
 
 
-def confirmation(task: str, version: int, proposal: Message, audit: Message) -> str:
-    return _designer_reply(
-        f"You are the Designer. The Audit Agent approved proposal v{version}.\n"
+def confirmation(task: str, version: int, proposal: Message, reply: Message) -> str:
+    return _answer_to_proposal(
+        f"Proposal v{version} was approved.\n"
         f"To confirm exactly this version, make the whole RESULT section: CONFIRM v{version}\n"
-        f"Otherwise send the full proposal v{version + 1}.",
+        f"Any other answer is read as proposal v{version + 1}, so send it in full.",
         task,
         version,
         proposal,
-        audit,
+        reply,
     )
 
 
-def _designer_reply(
-    instruction: str, task: str, version: int, proposal: Message, audit: Message
+def _answer_to_proposal(
+    notice: str, task: str, version: int, proposal: Message, reply: Message
 ) -> str:
     return "\n\n".join(
         [
-            instruction,
+            notice,
             MESSAGE_FORMAT,
             _block("TASK", task),
             _block(f"PROPOSAL v{version}", proposal.text),
-            _block("AUDIT MESSAGE", audit.text),
+            _block("REPLY TO IT", reply.text),
         ]
     )
 

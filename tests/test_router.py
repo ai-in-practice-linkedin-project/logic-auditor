@@ -211,6 +211,36 @@ def test_correction_call_carries_only_the_message_and_the_report() -> None:
     assert LOGIC_DEFINITION_PATH.read_text(encoding="utf-8") not in designer.inputs[1]
 
 
+def test_the_router_gives_the_two_agents_no_identity() -> None:
+    designer = ScriptedClient(message("always works"), DRAFT, CONFIRM_1)
+    logic = ScriptedClient(FAIL, PASS, PASS, PASS)
+    audit = ScriptedClient(APPROVE_1)
+
+    negotiate(designer, logic, audit)
+
+    for text in designer.inputs + audit.inputs:
+        assert "You are" not in text
+        assert "YOUR BRIEF" not in text
+
+
+def test_each_run_can_cast_the_two_agents_differently() -> None:
+    designer = ScriptedClient(message("always works"), DRAFT, CONFIRM_1, DRAFT, CONFIRM_1)
+    logic = ScriptedClient(FAIL, PASS, PASS, PASS, PASS, PASS, PASS)
+    audit = ScriptedClient(APPROVE_1, APPROVE_1)
+    router = Router(designer, logic, audit)
+
+    router.run("job-1", TASK, designer_brief="A tax adviser.", audit_brief="A court clerk.")
+    router.run("job-2", TASK, designer_brief="A site engineer.")
+
+    assert all("A tax adviser." in text for text in designer.inputs[:3])
+    assert all("A site engineer." in text for text in designer.inputs[3:])
+    assert "A court clerk." in audit.inputs[0]
+    assert "YOUR BRIEF" not in audit.inputs[1]
+    assert not any("tax adviser" in text or "court clerk" in text for text in logic.inputs)
+    assert not any("court clerk" in text for text in designer.inputs)
+    assert not any("tax adviser" in text for text in audit.inputs)
+
+
 def test_agreement_needs_approval_and_confirmation_of_the_same_version() -> None:
     designer = ScriptedClient(DRAFT, CONFIRM_1)
     logic = ScriptedClient(PASS, PASS, PASS)

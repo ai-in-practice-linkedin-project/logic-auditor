@@ -1,6 +1,8 @@
 """Code-based router between a Designer, a Logic Agent and an Audit Agent.
 
 No model decides where a message goes: the router reads the Logic Agent's go_signal.
+Designer and Audit Agent name two positions, one that proposes and one that approves, not two
+fixed identities. Only the Logic Agent has a definition.
 """
 
 from pathlib import Path
@@ -76,21 +78,26 @@ class Router:
         self._max_k = max_k
         self._max_versions = max_versions
 
-    def run(self, task_id: str, task: str) -> Outcome:
+    def run(
+        self, task_id: str, task: str, *, designer_brief: str = "", audit_brief: str = ""
+    ) -> Outcome:
         """Negotiate one proposal for the task.
+
+        A brief says who an agent is in this run and reaches only that agent. Without one, the
+        agent decides that for itself.
 
         Agreement needs all of: the Audit Agent approves the current version, the approval
         passes the gate, the Designer confirms that version, the confirmation passes the gate.
         """
+        briefs: dict[Sender, str] = {"designer": designer_brief, "audit": audit_brief}
         log: list[Submission] = []
         version = 1
         previous_review: Message | None = None
-        proposal = self._send(task_id, "designer", prompts.first_proposal(task), log)
+        proposal = self._send(task_id, "designer", briefs, prompts.first_proposal(task), log)
 
         while proposal is not None:
-            audit = self._send(
-                task_id, "audit", prompts.review(task, version, proposal, previous_review), log
-            )
+            review = prompts.review(task, version, proposal, previous_review)
+            audit = self._send(task_id, "audit", briefs, review, log)
             if audit is None:
                 break
 
@@ -99,7 +106,8 @@ class Router:
                 return _outcome("version_limit", version, log)
 
             ask = prompts.confirmation if approved else prompts.revision
-            reply = self._send(task_id, "designer", ask(task, version, proposal, audit), log)
+            answer = ask(task, version, proposal, audit)
+            reply = self._send(task_id, "designer", briefs, answer, log)
             if reply is None:
                 break
             if approved and confirms(reply, version):
@@ -115,7 +123,12 @@ class Router:
         return _outcome("k_limit", version, log)
 
     def _send(
-        self, task_id: str, sender: Sender, prompt: str, log: list[Submission]
+        self,
+        task_id: str,
+        sender: Sender,
+        briefs: dict[Sender, str],
+        prompt: str,
+        log: list[Submission],
     ) -> Message | None:
         """Take a new message from the sender through the gate.
 
@@ -127,7 +140,8 @@ class Router:
             if previous is not None:
                 prompt = prompts.correction(k, *previous)
             trace = f"{task_id}:{len(log) + 1}"
-            message = parse_message(_ask(self._senders[sender], f"{trace}:{sender}", prompt))
+            sent = prompts.briefed(briefs[sender], prompt)
+            message = parse_message(_ask(self._senders[sender], f"{trace}:{sender}", sent))
             gate = prompts.gate(self._definition, k, message, previous)
             report = parse_report(_ask(self._logic, f"{trace}:logic", gate))
             log.append(
