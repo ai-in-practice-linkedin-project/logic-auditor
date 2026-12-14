@@ -53,8 +53,9 @@ otherwise run `git pull --ff-only` there first so the newest version runs. The r
 from `deliverables/` of this project.
 
 Do not write code or clients. Run the protocol of `..\logic-agent-router\src\logic_agent_router\router.py` by hand.
-The Designer is the chat session the owner is talking to. The Logic Agent and the Audit Agent are each one separate
-Sonnet subagent, started for every call, that receives exactly the text built by the matching function of
+The Designer is the chat session the owner is talking to. The Logic Agent and the Audit Agent are two separate Sonnet
+subagents, each started once and kept for the whole run: every later call to it continues that same subagent (for
+example with SendMessage), never a new one. Each call gives it exactly the text built by the matching function of
 `logic_agent_router.prompts` and nothing else. Read every answer with the rules of `logic_agent_router.protocol`
 (`parse_message`, `parse_report`, `approves`, `confirms`) and route messages only by `go_signal`, as `router.py` does.
 Return the agreed proposal. Without that phrase, never run it.
