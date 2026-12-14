@@ -49,10 +49,15 @@ CI runs the secret scan and then the same checks.
 When the owner tells an assistant "use logic agent" with a task, the assistant does not do the task itself. It runs
 the task through the code-based router of the sibling `logic-agent-router` project. If `..\logic-agent-router` is
 missing, clone it next to this project: `git clone https://github.com/ai-in-practice-linkedin-project/logic-agent-router.git`;
-otherwise run `git pull --ff-only` there first so the newest version runs. Follow its `README.md` and `AGENTS.md`.
-The router takes the Logic Agent definition from `deliverables/` of this project. Each position (Designer, Logic Agent,
-Audit Agent) runs as its own subagent that gets only the input the router builds for it; the session passes messages
-exactly as the router's protocol says. Return the agreed proposal. Without that phrase, never run it.
+otherwise run `git pull --ff-only` there first so the newest version runs. The router takes the Logic Agent definition
+from `deliverables/` of this project.
+
+Do not write code or clients. Run the protocol of `..\logic-agent-router\src\logic_agent_router\router.py` by hand.
+The Designer is the chat session the owner is talking to. The Logic Agent and the Audit Agent are each one separate
+Sonnet subagent, started for every call, that receives exactly the text built by the matching function of
+`logic_agent_router.prompts` and nothing else. Read every answer with the rules of `logic_agent_router.protocol`
+(`parse_message`, `parse_report`, `approves`, `confirms`) and route messages only by `go_signal`, as `router.py` does.
+Return the agreed proposal. Without that phrase, never run it.
 
 At the start of every work session in Claude Code, check whether `~/.claude/CLAUDE.md` contains the line
 `When the owner says "use logic agent", follow the section "Use logic agent" of <absolute path of this project>\AGENTS.md.`
