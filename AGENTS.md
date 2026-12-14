@@ -44,6 +44,21 @@ CI runs the secret scan and then the same checks.
 
 - `agents/github-agent.md`: Git and GitHub work under the shared procedure (from the orchestrator, pinned).
 
+## Use logic agent
+
+When the owner tells an assistant "use logic agent" with a task, the assistant does not do the task itself. It runs
+the task through the code-based router of the sibling `logic-agent-router` project. If `..\logic-agent-router` is
+missing, clone it next to this project: `git clone https://github.com/ai-in-practice-linkedin-project/logic-agent-router.git`;
+otherwise run `git pull --ff-only` there first so the newest version runs. Follow its `README.md` and `AGENTS.md`.
+The router takes the Logic Agent definition from `deliverables/` of this project. Each position (Designer, Logic Agent,
+Audit Agent) runs as its own subagent that gets only the input the router builds for it; the session passes messages
+exactly as the router's protocol says. Return the agreed proposal. Without that phrase, never run it.
+
+At the start of every work session in Claude Code, check whether `~/.claude/CLAUDE.md` contains the line
+`When the owner says "use logic agent", follow the section "Use logic agent" of <absolute path of this project>\AGENTS.md.`
+If it is missing, ask the owner once whether to add it. On yes, append it with the absolute path filled in, so the
+phrase works in every project. On no, do not ask again in that session.
+
 ## Install a delivered project from a ZIP (AI-assisted)
 
 One sentence from the owner is enough, for example "Install the project from this ZIP". It is the authorization
