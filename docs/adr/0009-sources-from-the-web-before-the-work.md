@@ -1,0 +1,26 @@
+# ADR-0009: Sources from the web before the work; the Searcher
+
+- **Status:** Accepted by the owner on 2026-12-25
+
+## Context
+The Audit Agent approved or objected from what its model knew. The owner holds that every auditor, a human one
+too, gets acquainted with the publicly available knowledge on a subject before talking about it. The procedure
+said nothing about it.
+
+## Decision
+Decisions of the owner.
+
+1. At the start of a run the user is asked, in the one question of the start, whether sources of knowledge are to
+   be looked for on the web. The default is yes.
+2. With yes, the work begins with a separate agent, the Searcher, which searches the web and gives the links with
+   a short description of each source.
+3. The Searcher's model is Haiku and its effort is medium. Both are fixed, and the user is not asked for them.
+4. The Designer and the Audit Agent get acquainted with the list first. During the work, when their statement
+   touches a topic that the sources cover, they read the source in depth and propose the best standard.
+5. An agent may open a page itself when the human allows it.
+
+## Consequences
+The procedure has a fourth agent, which the orchestrator starts and keeps like the other three. It is not a helper
+of an agent in the sense of the procedure: the router names its step, its model and its effort, and builds its
+text. The Logic Agent does not get the list, and its definition in `deliverables/` does not change. The reasons for
+the model and the effort, and the router's side, are recorded in ADR-0016 of `logic-agent-router`.
