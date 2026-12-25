@@ -56,26 +56,33 @@ The run goes only through the code-based router of the sibling `logic-agent-rout
 
 1. Analyse the split first, whatever was pasted and however: estimate whether a split is needed at all and propose
    it. The proposal returns to the user unless instructions say otherwise. The user accepts it or chooses otherwise.
-2. Before every run, ask the user which models to use for the Designer, the Logic Agent and the Audit Agent, and
-   state in the same question what the defaults would be. In Claude Code the default is the model of the
-   conversation.
-3. One run of the router is one problem, or one point of a problem that has several points. Work is strictly linear:
-   point after point and step after step, never two conversations with one agent at the same time.
+2. A run is the whole task: from the request to the end of the conversation in that chat (ADR-0008). At its start,
+   once, ask the user one question: the split of step 1, which models to use for the Designer, the Logic Agent and
+   the Audit Agent, and whether to look for sources of knowledge on the web. State in the same question what the
+   defaults would be: in Claude Code the model of the conversation for all three agents, and sources: yes. What the
+   user chooses stays for the whole run, the agents included, unless the user orders a change; a change is a new
+   run. Ask nothing more during the run.
+3. Work is strictly linear: point after point and step after step, never two conversations with one agent at the
+   same time. The points of the task, and every later problem of the same conversation, are points of the one run.
 4. The Designer, the Logic Agent and the Audit Agent are three separate agents. The orchestrator starts each of them
    itself, at the first level, so that the application shows each of them to the user, and keeps it for the whole
-   run: every later call continues that same agent, never a new one. Each point of a problem gets its own agents.
-5. The router is a fixed script. It carries the run with its two commands, `start` and `step`, described in the
+   run, through all its points: every later call continues that same agent, never a new one.
+5. With sources, every point begins with the Searcher (ADR-0009): a fourth agent, which the orchestrator starts and
+   keeps like the others, on the model and with the effort that the router names: Haiku, medium. It searches the
+   web and answers with a list of sources. The router gives that list once to the Designer and once to the Audit
+   Agent. An agent that wants to read a source opens it itself; the application asks the user for permission.
+6. The router is a fixed script. It carries the run with its commands `start`, `step` and `next`, described in the
    README of `logic-agent-router`: it builds every text, reads every verdict, counts attempts and versions and ends
-   the run. `start` takes the question of steps 1 and 2 and the user's answer to it. The orchestrator only delivers:
-   the text built by the router, exactly and with nothing else, to the agent the router names, and that agent's
-   answer, unchanged, back to the router. It writes nothing, counts nothing and judges nothing. Messages do not
-   travel as files: the orchestrator takes the text from the command's output and gives the agent's answer on the
-   command's standard input, and only the router script writes files.
-6. No agent starts an agent or a helper of its own. Only the orchestrator creates the structure: an agent that needs
+   every point. `start` takes the question of step 2 and the user's answer to it; `next` gives the following point
+   after an agreement. The orchestrator only delivers: the text built by the router, exactly and with nothing else,
+   to the agent the router names, and that agent's answer, unchanged, back to the router. It writes nothing, counts
+   nothing and judges nothing. Messages do not travel as files: the orchestrator takes the text from the command's
+   output and gives the agent's answer on the command's standard input, and only the router script writes files.
+7. No agent starts an agent or a helper of its own. Only the orchestrator creates the structure: an agent that needs
    a helper writes to the orchestrator, which starts the helper itself and gives the agent its id. The agent then
    talks to its helper directly, not through the router.
-7. The result is only what the router gives after APPROVE, CONFIRM and a PASS for the confirmation. Return it
-   unchanged.
+8. The result of a point is only what the router gives after APPROVE and CONFIRM, each with a PASS of the Logic
+   Agent. Return it unchanged.
 
 At the start of every work session in Claude Code, check whether `~/.claude/CLAUDE.md` contains the line
 `When anyone asks, in any words or language, to have something examined by the Logic Agent with the auditor, follow the section "Use logic agent" of <absolute path of this project>\AGENTS.md.`
