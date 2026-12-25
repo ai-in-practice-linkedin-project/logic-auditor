@@ -41,23 +41,47 @@ CI runs the secret scan and then the same checks.
 
 ## Use logic agent
 
-When the owner tells an assistant "use logic agent" with a task, the assistant does not do the task itself. It runs
-the task through the code-based router of the sibling `logic-agent-router` project. If `..\logic-agent-router` is
-missing, clone it next to this project: `git clone https://github.com/ai-in-practice-linkedin-project/logic-agent-router.git`;
-otherwise run `git pull --ff-only` there first so the newest version runs. The router takes the Logic Agent definition
-from `deliverables/` of this project.
+At this stage of development this procedure is for one model only: Claude, in Claude Code (ADR-0007).
 
-Do not write code or clients. Run the protocol of `..\logic-agent-router\src\logic_agent_router\router.py` by hand.
-The Designer is the chat session the owner is talking to. The Logic Agent and the Audit Agent are each one separate
-Sonnet subagent, started for every call, that receives exactly the text built by the matching function of
-`logic_agent_router.prompts` and nothing else. Read every answer with the rules of `logic_agent_router.protocol`
-(`parse_message`, `parse_report`, `approves`, `confirms`) and route messages only by `go_signal`, as `router.py` does.
-Return the agreed proposal. Without that phrase, never run it.
+When anyone or anything asks, in any words or language, to have something examined by the Logic Agent with the
+auditor, the assistant that received the request does not do that work itself. It recognises the request from the
+sense of the message, not from a fixed phrase; "use logic agent" and "przedyskutuj z logicznym" are two examples.
+The assistant becomes the orchestrator and only orchestrates.
+
+The run goes only through the code-based router of the sibling `logic-agent-router` project, never by hand. If
+`..\logic-agent-router` is missing, clone it next to this project:
+`git clone https://github.com/ai-in-practice-linkedin-project/logic-agent-router.git`; otherwise run
+`git pull --ff-only` there first so the newest version runs. The router takes the Logic Agent definition from
+`deliverables/` of this project.
+
+1. Analyse the split first, whatever was pasted and however: estimate whether a split is needed at all and propose
+   it. The proposal returns to the user unless instructions say otherwise. The user accepts it or chooses otherwise.
+2. Before every run, ask the user which models to use for the Designer, the Logic Agent and the Audit Agent, and
+   state in the same question what the defaults would be. In Claude Code the default is the model of the
+   conversation.
+3. One run of the router is one problem, or one point of a problem that has several points. Work is strictly linear:
+   point after point and step after step, never two conversations with one agent at the same time.
+4. The Designer, the Logic Agent and the Audit Agent are three separate agents. The orchestrator starts each of them
+   itself, at the first level, so that the application shows each of them to the user, and keeps it for the whole
+   run: every later call continues that same agent, never a new one. Each point of a problem gets its own agents.
+5. The router is a fixed script. It carries the run with its two commands, `start` and `step`, described in the
+   README of `logic-agent-router`: it builds every text, reads every verdict, counts attempts and versions and ends
+   the run. `start` takes the question of steps 1 and 2 and the user's answer to it. The orchestrator only delivers:
+   the text built by the router, exactly and with nothing else, to the agent the router names, and that agent's
+   answer, unchanged, back to the router. It writes nothing, counts nothing and judges nothing. Messages do not
+   travel as files: the orchestrator takes the text from the command's output and gives the agent's answer on the
+   command's standard input, and only the router script writes files.
+6. No agent starts an agent or a helper of its own. Only the orchestrator creates the structure: an agent that needs
+   a helper writes to the orchestrator, which starts the helper itself and gives the agent its id. The agent then
+   talks to its helper directly, not through the router.
+7. The result is only what the router gives after APPROVE, CONFIRM and a PASS for the confirmation. Return it
+   unchanged.
 
 At the start of every work session in Claude Code, check whether `~/.claude/CLAUDE.md` contains the line
-`When the owner says "use logic agent", follow the section "Use logic agent" of <absolute path of this project>\AGENTS.md.`
-If it is missing, ask the owner once whether to add it. On yes, append it with the absolute path filled in, so the
-phrase works in every project. On no, do not ask again in that session.
+`When anyone asks, in any words or language, to have something examined by the Logic Agent with the auditor, follow the section "Use logic agent" of <absolute path of this project>\AGENTS.md.`
+If it is missing, ask the owner once whether to add it. On yes, write it with the absolute path filled in, in place
+of an earlier line that points to this section, so the request is recognised in every project. On no, do not ask
+again in that session.
 
 ## Local environment
 

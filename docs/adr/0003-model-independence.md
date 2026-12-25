@@ -1,6 +1,6 @@
 # ADR-0003: Independence from models and vendors
 
-- **Status:** Accepted, amended by ADR-0004 (tool pointer files)
+- **Status:** Accepted, amended by ADR-0004 (tool pointer files) and ADR-0007 (one model at this stage)
 
 ## Context
 The owner requires the project's rules and tooling to work with any AI model.

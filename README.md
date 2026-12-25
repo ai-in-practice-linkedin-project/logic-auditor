@@ -8,8 +8,17 @@ version is [v0.7 rev5](deliverables/logic-auditor-v0.7-rev5-minimized.md).
 
 ## Target LLM compatibility
 
-The project depends on no particular model or vendor. No model tests are recorded: add tested models to each new
-`VERSION_NOTES.md` and summarize them here.
+The Logic Agent definition depends on no particular model or vendor. The procedure that runs it (`AGENTS.md`,
+section "Use logic agent") is, at this stage of development, for one model only: Claude (ADR-0007). No model tests
+are recorded: add tested models to each new `VERSION_NOTES.md` and summarize them here.
+
+What the rules of the procedure mean:
+
+- The procedure is an examination carried out with the Logic Agent and the Audit Agent. It goes only through the
+  router.
+- "Never by hand" means that the chat has no right to invent its own imaginary Logic Agent or Audit Agent.
+- "Only Claude" means that for now the work concentrates on the models of Anthropic only, in other words on use in
+  the Claude application.
 
 ## Usage guide
 
