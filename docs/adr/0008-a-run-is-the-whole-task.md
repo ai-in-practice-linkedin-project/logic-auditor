@@ -9,13 +9,18 @@ for the user, who asks once to have a subject examined and expects one piece of 
 beginning.
 
 ## Decision
-Decisions of the owner.
+Decisions of the owner. Each has its reason.
 
 1. A run is the whole task: from the sentence that asks for the examination with the Logic Agent to the end of the
    conversation in that chat.
+   **Why:** the user asks once to have a subject examined, and that is all he says; for him the work that follows
+   is one piece. The old rule asked "before every run", and nobody could say what a run was.
 2. What is chosen at the start of the run stays. The agent that is the Designer stays the Designer, in the setting
    chosen at the start, unless the user orders a change.
+   **Why:** an agent that stays knows the earlier points of the task. And a choice that the user made is his: it
+   is not made again for him and not asked for again; only he changes it.
 3. The user is asked once, at the start of the run: the split, the models and the sources (ADR-0009).
+   **Why:** every further question stops the work and waits for the user, who has already said what he wants.
 
 ## Consequences
 The points of a task, and every later problem of the same conversation, are points of one run with the same
