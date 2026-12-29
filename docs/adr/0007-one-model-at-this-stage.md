@@ -1,6 +1,6 @@
 # ADR-0007: One model at this stage: Claude
 
-- **Status:** Accepted by the owner on 2026-12-25; amends ADR-0003
+- **Status:** Accepted by the owner on 2026-12-25; amends ADR-0003; amended by ADR-0009
 
 ## Context
 ADR-0003 requires the rules and tooling to work with any AI model. The "Use logic agent" procedure depends on how an

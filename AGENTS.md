@@ -41,7 +41,7 @@ CI runs the secret scan and then the same checks.
 
 ## Use logic agent
 
-<!-- Note, not an instruction: this procedure has been tested only with Claude (ADR-0007). -->
+<!-- Note, not an instruction: this procedure has been tested only with Claude (ADR-0009). -->
 
 When anyone or anything asks, in any words or language, to have something examined by the Logic Agent with the
 auditor, the assistant that received the request does not do that work itself. It recognises the request from the
