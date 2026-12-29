@@ -48,34 +48,43 @@ auditor, the assistant that received the request does not do that work itself. I
 sense of the message, not from a fixed phrase; "use logic agent" and "przedyskutuj z logicznym" are two examples.
 The assistant becomes the orchestrator and only orchestrates.
 
-The run goes only through the code-based router of the sibling `logic-agent-router` project, never by hand. If
-`..\logic-agent-router` is missing, clone it next to this project:
-`git clone https://github.com/ai-in-practice-linkedin-project/logic-agent-router.git`; otherwise run
-`git pull --ff-only` there first so the newest version runs. The router takes the Logic Agent definition from
-`deliverables/` of this project.
+The agents send their messages to each other themselves. The assistant never plays the Logic Agent or the Audit Agent
+itself and never invents one.
 
 1. Analyse the split first, whatever was pasted and however: estimate whether a split is needed at all and propose
    it. The proposal returns to the user unless instructions say otherwise. The user accepts it or chooses otherwise.
 2. Before every run, ask the user which models to use for the Designer, the Logic Agent and the Audit Agent, and
    state in the same question what the defaults would be. In Claude Code the default is the model of the
    conversation.
-3. One run of the router is one problem, or one point of a problem that has several points. Work is strictly linear:
-   point after point and step after step, never two conversations with one agent at the same time.
+3. One run is one problem, or one point of a problem that has several points. Work is strictly linear: point after
+   point and step after step, never two conversations with one agent at the same time.
 4. The Designer, the Logic Agent and the Audit Agent are three separate agents. The orchestrator starts each of them
    itself, at the first level, so that the application shows each of them to the user, and keeps it for the whole
    run: every later call continues that same agent, never a new one. Each point of a problem gets its own agents.
-5. The router is a fixed script. It carries the run with its two commands, `start` and `step`, described in the
-   README of `logic-agent-router`: it builds every text, reads every verdict, counts attempts and versions and ends
-   the run. `start` takes the question of steps 1 and 2 and the user's answer to it. The orchestrator only delivers:
-   the text built by the router, exactly and with nothing else, to the agent the router names, and that agent's
-   answer, unchanged, back to the router. It writes nothing, counts nothing and judges nothing. Messages do not
-   travel as files: the orchestrator takes the text from the command's output and gives the agent's answer on the
-   command's standard input, and only the router script writes files.
-6. No agent starts an agent or a helper of its own. Only the orchestrator creates the structure: an agent that needs
+5. The orchestrator puts the Logic Agent definition from `deliverables/` of this project, unchanged, at the start of
+   the Logic Agent's instruction; the path of messages below follows it. The Designer and the Audit Agent get no
+   rules of their own, only the task and that path. Each of the three is told how to address the others and the
+   orchestrator (in Claude Code: `SendMessage`). After that the orchestrator carries no message, judges nothing and
+   waits for the result.
+6. The path of messages:
+   - Every message between the Designer and the Audit Agent goes to the Logic Agent first, the approval and the
+     confirmation included.
+   - A message has the sections `PROOF`, `ACTION` and `RESULT`; an approval adds `JUSTIFICATION`, what was examined
+     and found. A message without its sections goes back to its sender.
+   - On `PASS` the Logic Agent sends the message, unchanged, with its report to the addressee, who analyses the report
+     as well as the message.
+   - On `FAIL` it returns the report to the sender, who corrects only the flagged fragments, adds nothing and sends
+     the message again.
+   - The Designer sends proposal v1. The Audit Agent answers with findings or with `APPROVE v<n>`. The Designer
+     answers findings with the next version, and an approval with `CONFIRM v<n>` or with the next version.
+   - `k` counts the attempts on one judged message: it starts at 1 for every new message and grows by 1 only when a
+     message is sent again after a `FAIL`; whatever answers a `FAIL` report is that re-send. The Logic Agent keeps
+     `k`. There is no limit on `k` or on versions.
+7. No agent starts an agent or a helper of its own. Only the orchestrator creates the structure: an agent that needs
    a helper writes to the orchestrator, which starts the helper itself and gives the agent its id. The agent then
-   talks to its helper directly, not through the router.
-7. The result is only what the router gives after APPROVE, CONFIRM and a PASS for the confirmation. Return it
-   unchanged.
+   talks to its helper directly. Messages do not travel as files.
+8. The result is only the version that the Audit Agent approved and the Designer confirmed, both with a `PASS` of
+   the Logic Agent. The Logic Agent sends it to the orchestrator, which returns it unchanged.
 
 At the start of every work session in Claude Code, check whether `~/.claude/CLAUDE.md` contains the line
 `When anyone asks, in any words or language, to have something examined by the Logic Agent with the auditor, follow the section "Use logic agent" of <absolute path of this project>\AGENTS.md.`
