@@ -14,9 +14,9 @@ are recorded: add tested models to each new `VERSION_NOTES.md` and summarize the
 
 What the rules of the procedure mean:
 
-- The procedure is an examination carried out with the Logic Agent and the Audit Agent. It goes only through the
-  router.
-- "Never by hand" means that the chat has no right to invent its own imaginary Logic Agent or Audit Agent.
+- The procedure is an examination carried out with the Logic Agent and the Audit Agent. The agents send their
+  messages to each other themselves.
+- The chat has no right to invent its own imaginary Logic Agent or Audit Agent.
 - "Only Claude" means that for now the work concentrates on the models of Anthropic only, in other words on use in
   the Claude application.
 
