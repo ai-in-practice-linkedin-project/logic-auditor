@@ -52,7 +52,8 @@ The agents send their messages to each other themselves. The assistant never pla
 itself and never invents one.
 
 1. Analyse the split first, whatever was pasted and however: estimate whether a split is needed at all and propose
-   it. The proposal returns to the user unless instructions say otherwise. The user accepts it or chooses otherwise.
+   it. The proposal always returns to the user, and no agent is started before the answer, unless the user's own
+   request already says explicitly whether to split (ADR-0010). The user accepts the proposal or chooses otherwise.
 2. Before every run, ask the user which models to use for the Designer, the Logic Agent and the Audit Agent, and
    state in the same question what the defaults would be. In Claude Code the default is the model of the
    conversation.
