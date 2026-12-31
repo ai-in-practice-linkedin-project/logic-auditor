@@ -22,7 +22,8 @@ What the rules of the procedure mean:
 
 ## Installation
 
-Status on 2026-12-31: no installation from GitHub has been tried yet.
+Status on 2026-12-31: installing from the list has been tried in Claude Code and succeeded. The Claude app, chat,
+Cowork and an update have not been tried yet.
 
 The procedure is a plugin with one skill, installed from GitHub through the shared list `ai-in-practice`, which is in
 the repository `ai-in-practice-linkedin-project/plugins`. Choose one way, not both:

@@ -31,4 +31,5 @@ able to install and use it, without hooks, and wants all projects in one place w
   how changes are sent stays in the shared procedure (ADR-0006).
 - The names `logic-auditor` and `ai-in-practice` are treated as permanent once published.
 - Loaded from a local folder, the plugin recognised a request and completed one examination in Claude Code
-  (2026-12-31). An installation from GitHub, the app, chat, Cowork and an update have not been tried yet.
+  (2026-12-31). The same day it installed from the list in Claude Code. The app, chat, Cowork and an update have not
+  been tried yet.
