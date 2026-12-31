@@ -1,6 +1,6 @@
 # ADR-0004: Pointer files for assistant tools
 
-- **Status:** Accepted
+- **Status:** Accepted; amended by ADR-0011 (one procedure lives outside `AGENTS.md`)
 
 ## Context
 The owner wants Claude, GPT and Gemini based tools to run the project. ADR-0003 shipped no pointer
